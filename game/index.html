@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Cartographer's Drift</title>
+<style>
+*{box-sizing:border-box;margin:0}body{background:#04060f;color:#e8f1ff;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
+#wrap{display:flex;width:1280px;height:800px;margin:0 auto;background:#070b1c}
+#map{position:relative;width:880px;height:800px;flex:none}canvas{display:block}
+#panel{width:400px;height:800px;padding:18px 20px;background:linear-gradient(180deg,#101a38,#0a1026 60%,#070c1e);border-left:2px solid #2b447e;display:flex;flex-direction:column}
+h1{font-size:27px;letter-spacing:.5px;color:#ffe9b0;line-height:1.1}h1 small{display:block;font-size:12px;letter-spacing:3px;color:#8fb7ff;font-family:Verdana,sans-serif;margin-top:5px}
+#obj{margin:13px 0;padding:10px 12px;background:#16244d;border:1px solid #35579e;border-radius:10px;font-size:15px;line-height:1.35}
+#obj b{color:#ffd76a}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.card{background:#0d1734;border:1px solid #2b447e;border-radius:10px;padding:9px 12px}
+.card .lab{font-family:Verdana,sans-serif;font-size:11px;letter-spacing:2px;color:#8fb7ff}
+.card .val{font-size:30px;font-weight:bold;line-height:1.15}.bar{height:8px;background:#1c2a52;border-radius:4px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:4px}
+#fuelV{color:#ffb347}#hullV{color:#7ee2a8}#sciV{color:#7fd4ff}#chartV{color:#ffe9b0}
+#near{font-size:15px;min-height:44px;padding:9px 12px;background:#13204a;border-radius:10px;border:1px dashed #4a6db3;line-height:1.35}
+#near b{color:#ffd76a}
+.btns{display:flex;gap:9px;margin:12px 0}
+button{flex:1;padding:12px 4px;font-family:Verdana,sans-serif;font-size:12.5px;white-space:nowrap;font-weight:bold;letter-spacing:1px;border-radius:10px;border:1px solid #6f93d8;background:linear-gradient(180deg,#2c4d96,#1a3268);color:#fff;cursor:pointer}
+button:hover{background:linear-gradient(180deg,#3a63b8,#22407f)}button:disabled{opacity:.38;cursor:default}
+#scanBtn{background:linear-gradient(180deg,#b97a1e,#7d4d0d);border-color:#e8b45a}
+h2{font-family:Verdana,sans-serif;font-size:12px;letter-spacing:3px;color:#8fb7ff;margin:4px 0 8px}
+#log{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:7px}
+.entry{background:#0d1734;border-left:4px solid #ffd76a;border-radius:6px;padding:7px 10px;font-size:13.5px;line-height:1.35}
+.entry b{color:#ffe9b0}.entry .tag{font-family:Verdana,sans-serif;font-size:10px;letter-spacing:1.5px;color:#7fd4ff}
+#keys{font-family:Verdana,sans-serif;font-size:11.5px;color:#9db8e8;line-height:1.6;margin-top:10px}
+#card{position:absolute;left:90px;top:120px;width:700px;background:rgba(8,14,36,.94);border:2px solid #e8b45a;border-radius:18px;padding:26px 32px;display:none;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+#card h3{font-size:34px;color:#ffe9b0}#card .sub{font-family:Verdana,sans-serif;letter-spacing:2px;font-size:12px;color:#7fd4ff;margin:6px 0 12px}
+#card p{font-size:17px;line-height:1.55}#card .gain{margin-top:14px;font-size:18px;color:#7ee2a8;font-weight:bold}
+#title{position:absolute;left:70px;top:210px;width:740px;text-align:center;display:none;text-shadow:0 3px 18px #000}
+#title h3{font-size:58px;color:#ffe9b0;letter-spacing:1px}#title p{font-size:19px;line-height:1.6;margin-top:12px}
+#title .go{margin-top:18px;font-family:Verdana,sans-serif;font-size:15px;letter-spacing:2px;color:#ffd76a}
+</style></head><body>
+<div id="wrap">
+ <div id="map"><canvas id="cv" width="880" height="800"></canvas>
+  <div id="title"><h3>The Cartographer's Drift</h3>
+   <p>Seven uncharted worlds wait in the Veyra Reach. Fly the survey ship <i>Meridian Lark</i>,<br>
+   scan each planet, gather science, mind your fuel — and bring the chart home.</p>
+   <div class="go">PRESS ENTER OR CLICK TO BEGIN THE SURVEY</div></div>
+  <div id="card"><h3 id="cardT"></h3><div class="sub" id="cardS"></div><p id="cardP"></p><div class="gain" id="cardG"></div>
+   <div class="go" style="font-family:Verdana,sans-serif;font-size:12px;letter-spacing:2px;color:#8fb7ff;margin-top:16px">PRESS E OR CLICK TO CLOSE</div></div>
+ </div>
+ <div id="panel">
+  <h1>The Cartographer's Drift<small>SURVEY SHIP MERIDIAN LARK</small></h1>
+  <div id="obj"><b>Objective:</b> chart all <b>7 worlds</b>, then return to the home beacon. Scanning earns science; deep space drinks fuel.</div>
+  <div class="res">
+   <div class="card"><div class="lab">FUEL</div><div class="val" id="fuelV">100</div><div class="bar"><i id="fuelB" style="background:#ffb347;width:100%"></i></div></div>
+   <div class="card"><div class="lab">HULL</div><div class="val" id="hullV">100</div><div class="bar"><i id="hullB" style="background:#7ee2a8;width:100%"></i></div></div>
+   <div class="card"><div class="lab">SCIENCE</div><div class="val" id="sciV">0</div><div class="bar"><i id="sciB" style="background:#7fd4ff;width:0%"></i></div></div>
+   <div class="card"><div class="lab">WORLDS CHARTED</div><div class="val" id="chartV">0 / 7</div><div class="bar"><i id="chartB" style="background:#ffd76a;width:0%"></i></div></div>
+  </div>
+  <div id="near">No world in scanner range. Follow a dashed course line.</div>
+  <div class="btns"><button id="scanBtn">SCAN / LAND [E]</button><button id="refuelBtn">SCOOP FUEL</button><button id="soundBtn">♪ SOUND</button></div>
+  <h2>DISCOVERY LOG</h2>
+  <div id="log"></div>
+  <div id="keys"><b>W A S D / arrows</b> thrust · <b>click map</b> set course · <b>E</b> scan or land ·<br><b>Shift</b> boost (burns fuel) · <b>Space</b> brake · <b>M</b> mute · <b>R</b> restart</div>
+ </div>
+</div>
+<script src="src/main.js"></script>
+</body></html>
